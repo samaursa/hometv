@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#121617" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon-192.png" />
+    <title>HomeTV</title>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#home" data-focus="brand" aria-label="HomeTV home"
+        ><i aria-hidden="true"></i>Home<span>TV</span></a
+      >
+      <nav aria-label="Main navigation"></nav>
+    </header>
+    <main id="screen" tabindex="-1"></main>
+    <aside id="notice" role="status" hidden></aside>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
