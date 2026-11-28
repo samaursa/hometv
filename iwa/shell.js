@@ -1,5 +1,6 @@
 import {setupAutoSync} from './auto-sync.js';
 import {setupDriveSync} from './drive-sync.js';
+import {setupEdgeScroll} from './edge-scroll.js';
 import {titleCover} from './covers.js';
 import {searchIndex,resolveIds} from './index-client.js';
 import {setupSharing} from './share.js';
@@ -11,6 +12,7 @@ import {ALL_ORIGINS,ORIGIN_REGIONS,WESTERN_ORIGIN,loadOrigins,matchesOrigin} fro
 import {loadTitleDetails} from './title-details.js';
 setupAppearance({isBack,moveFocus,splitRows,onLayoutChange:renderLibrary});
 const home = document.querySelector('#home');
+setupEdgeScroll(home);
 const viewer = document.querySelector('#viewer');
 const host = document.querySelector('#frame-host');
 const back = document.querySelector('#back');

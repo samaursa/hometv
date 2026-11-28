@@ -279,6 +279,13 @@ dialog .dismiss { position:absolute;right:13px;top:13px;z-index:2 }
 /* Application layout and preserved production workflows. */
 :root { --ink:var(--bg);--mint:var(--accent);--border:#d1b5ff31;--control-size:clamp(14px,1.08vw,18px) }
 main { flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#614572 var(--bg);scroll-padding-block:calc(var(--top) + 20px) 20px }
+#home[data-edge-scroll]::after {
+  content:"";position:fixed;inset-inline:3%;height:5px;z-index:11;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--accent) 20% 80%,transparent);
+  filter:drop-shadow(0 0 8px var(--accent));opacity:.9;
+}
+#home[data-edge-scroll="up"]::after { top:0 }
+#home[data-edge-scroll="down"]::after { bottom:0 }
 .visually-hidden { position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap }
 .row.controls,.search-controls { display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-bottom:18px }
 .library-header .controls { margin:0 }

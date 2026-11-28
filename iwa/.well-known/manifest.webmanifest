@@ -3,7 +3,7 @@
   "name": "HomeTV Library",
   "short_name": "HomeTV",
   "description": "Ranked films, series and streaming watchlists",
-  "version": "0.17.5",
+  "version": "0.17.8",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
