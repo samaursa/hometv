@@ -1,0 +1,83 @@
+/* The mockup and installed library share the same action geometry. */
+.tile {
+  container-type:inline-size;
+  --action-inset:clamp(5px,2.4cqi,9px);
+  --action-gap:7px;
+  --action-edge:1px;
+  --primary-floor:52px;
+  --quick-floor:43px;
+}
+html[data-cards="frame"] .tile { --action-edge:6px }
+.tile:not(:has(.quick-actions)) { --quick-floor:0px;--action-gap:0px }
+.tile .tile-media {
+  inline-size:100%;min-inline-size:0;
+  min-block-size:calc(var(--primary-floor) + var(--quick-floor) + 2 * (var(--action-inset) + var(--action-edge)) + var(--action-gap));
+}
+.tile-title-overlay { display:none }
+.tile .tile-title-overlay { align-items:baseline;justify-content:space-between;gap:6px }
+.tile-title-overlay b { min-width:0;overflow-wrap:anywhere }
+.tile-title-overlay .score { display:inline-flex;align-items:center;gap:.2em;white-space:nowrap;color:#ffe0a9;font-size:.85em }
+.tile-action-grid {
+  position:absolute;inset:0;z-index:2;display:grid;
+  grid-template-rows:minmax(0,1fr);gap:var(--action-gap);
+}
+.tile .tile-action-grid .tile-primary {
+  position:relative;inset:auto;min-width:0;min-height:0;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(4px,2cqi,9px);
+}
+.tile .tile-action-grid .quick-actions {
+  position:relative;inset:auto;min-width:0;min-height:var(--quick-floor);height:auto;
+  display:none;gap:clamp(2px,1.3cqi,5px);padding:3px;
+  transform:none;opacity:1;pointer-events:auto;
+}
+.tile:is(:hover,:focus-within:not(:where(html[data-pointer-input] *)),[data-actions-open="true"]) .tile-action-grid,
+html:is([data-actions="shown"],[data-actions="dock"]) .tile .tile-action-grid {
+  inset:var(--action-inset);grid-template-rows:minmax(var(--primary-floor),1fr) auto;
+}
+.tile:is(:hover,:focus-within:not(:where(html[data-pointer-input] *)),[data-actions-open="true"]) .tile-action-grid .tile-primary,
+html:is([data-actions="shown"],[data-actions="dock"]) .tile .tile-action-grid .tile-primary {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.tile:is(:hover,:focus-within:not(:where(html[data-pointer-input] *)),[data-actions-open="true"]) .tile-action-grid .quick-actions,
+html:is([data-actions="shown"],[data-actions="dock"]) .tile .tile-action-grid .quick-actions {
+  display:grid;
+}
+.tile .tile-action-grid .tile-primary :is(.tile-open,.tile-info) {
+  min-width:0;min-height:0;gap:3px;padding:3px;
+  font-size:clamp(13px,7cqi,23px);line-height:1.08;
+}
+.tile .tile-action-grid .tile-primary .tile-info { flex-direction:row }
+.tile .tile-action-grid .tile-play { gap:.23em;white-space:nowrap;min-width:0 }
+.tile .tile-action-grid .tile-destination {
+  line-height:1.14;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%;
+  font-size:clamp(9px,4.8cqi,14px);
+}
+.tile .tile-action-grid .quick-actions button {
+  min-width:0;min-height:35px;
+  padding:2px;gap:.23em;font-size:clamp(9px,4.75cqi,16px);line-height:1.06;
+}
+.tile .tile-action-grid .quick-actions button span {
+  max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;
+}
+.tile .tile-action-grid :is(.tile-primary,.quick-actions) button:focus-visible {
+  outline-offset:-3px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 65%,transparent);
+}
+.tile > :is(.caption,.tile-caption,.tile-meta) { margin-inline-end:37px }
+.tile > :is(.tile-menu,.touch-action) {
+  position:absolute;inset:auto 0 0 auto;transform:none;translate:none;z-index:3;
+  width:32px;height:32px;
+}
+html[data-actions="dock"] .tile .tile-action-grid {
+  inset:auto 5px 5px;grid-template-rows:var(--primary-floor) auto;
+}
+html[data-actions="dock"] .tile .tile-action-grid .tile-primary { height:auto }
+@container (max-width:235px) {
+  .tile .tile-action-grid .quick-actions { grid-template-columns:minmax(0,1fr) minmax(0,1.17fr) minmax(0,1fr) }
+  .tile .tile-action-grid .quick-actions button { flex-direction:column;gap:2px;padding-inline:1px }
+  .tile .tile-action-grid .quick-actions button .icon { width:1em;height:1em }
+}
+@media (hover:none),(pointer:coarse) {
+  .tile .tile-action-grid { inset:var(--action-inset) }
+  .tile .tile-action-grid .tile-primary { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .tile .tile-action-grid .tile-info { display:flex }
+}

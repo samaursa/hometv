@@ -3,3 +3,6 @@ dist/
 test-results/
 .env*
 *.local
+build/
+/iwa/movie-index.json.gz
+/iwa/title-origins.json.gz

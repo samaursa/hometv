@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HomeTV Library</title><link rel="manifest" href="/.well-known/manifest.webmanifest">
+<link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/appearance.css"><link rel="stylesheet" href="/tile-actions.css"><script defer src="/tile-input.js"></script><script type="module" src="/shell.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="3"/><path d="M8 21h8m-4-4v4m-2-13 5 2.5-5 2.5z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.1a1.8 1.8 0 0 0 1.3-3c-.7-.9-.2-2 1-2H17a4 4 0 0 0 4-4 9 9 0 0 0-9-9Z"/><path d="M7.5 11h.01M10 7.5h.01M14 7.5h.01M17 10.5h.01"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></symbol>
+    <symbol id="i-movie" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="m3 9-1-4 17-3 1 4-17 3m3-5 3 4m4-5 3 4"/></symbol>
+    <symbol id="i-series" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="m8 3 4 4 4-4m-6 8 5 2.5-5 2.5z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4z"/></symbol>
+    <symbol id="i-hidden" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.5 5.3A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a16 16 0 0 1-3.3 3.7M6.7 6.7A19 19 0 0 0 2 12s4 7 10 7a10 10 0 0 0 4.1-.9"/></symbol>
+    <symbol id="i-watched" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.7 5.6 6.3.9-4.5 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.3l6.3-.9z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12m-9 6h6"/><circle cx="7" cy="6" r="2" fill="var(--icon-fill,#21192e)"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 4v16m-4-4 4 4 4-4m4 4V4m-4 4 4-4 4 4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M12 5h7v7m0-7L9 15m10 0v4H5V5h4"/></symbol>
+  </svg>
+<div id="player-bar"><button id="back" hidden>← HomeTV Back</button><span id="status" role="status"></span></div>
+<main id="home">
+<header class="row topbar">
+  <button class="wordmark" id="home-brand" aria-label="HomeTV Home"><span class="wordmark-icon"><svg class="icon" aria-hidden="true"><use href="#i-screen"></use></svg></span><span>Home<span class="wordmark-accent">TV</span></span></button>
+  <nav class="nav-dock" aria-label="Library navigation">
+    <button data-view="home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>Home</button>
+    <button data-view="movies"><svg class="icon" aria-hidden="true"><use href="#i-movie"></use></svg>Movies</button>
+    <button data-view="series"><svg class="icon" aria-hidden="true"><use href="#i-series"></use></svg>Series</button>
+    <button data-view="saved"><svg class="icon" aria-hidden="true"><use href="#i-save"></use></svg>My List</button>
+    <button data-view="rejected"><svg class="icon" aria-hidden="true"><use href="#i-hidden"></use></svg>Rejected</button>
+  </nav>
+  <div class="header-tools">
+    <button class="search-toggle control soft" data-view="search" id="search-toggle" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span>Search</span></button>
+    <button id="youtube-open" class="control soft" aria-label="YouTube"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg><span>YouTube</span></button>
+    <button id="appearance-open" class="control soft" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-palette"></use></svg>Appearance</button>
+  </div>
+</header>
+<section id="feature" class="feature stage" aria-labelledby="feature-title-heading">
+  <div class="feature-art"><div id="feature-art"></div></div><div class="feature-shade"></div>
+  <div class="feature-copy feature-content">
+    <p class="feature-label" id="feature-art-label"><span></span><b>Featured illustration</b></p>
+    <h1 id="feature-title-heading"></h1><p class="metadata" id="feature-meta"></p><p id="summary"></p>
+    <div class="row feature-controls" id="hero-actions"></div>
+  </div>
+  <div class="row feature-paging" aria-label="Featured titles">
+    <button class="round" id="feature-prev" aria-label="Previous feature"><svg class="icon" aria-hidden="true"><use href="#i-left"></use></svg></button>
+    <span id="feature-position" aria-hidden="true"></span>
+    <button class="round" id="feature-next" aria-label="Next feature"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg></button>
+  </div>
+</section>
+<div class="library">
+  <div class="library-header">
+    <h2 id="view-heading">Explore the library</h2>
+    <div class="row controls" aria-label="Title filters">
+      <button id="genre" class="control soft filter" aria-haspopup="dialog"></button>
+      <button id="sort" class="control soft filter" aria-haspopup="dialog"></button>
+      <button id="catalog-settings-open" class="control soft" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-screen"></use></svg>Streaming catalog</button>
+      <button id="reset-filters" hidden>Reset filters</button>
+    </div>
+  </div>
+  <div id="search-panel" hidden>
+    <div class="row search-controls"><input id="search-input" type="search" aria-label="Search by title or service" placeholder="Search by title or service" maxlength="150" autocomplete="off"></div>
+    <div id="search-scope" class="row controls" role="group" aria-label="Search catalog" hidden>
+      <button data-search-scope="subscriptions" aria-pressed="true">My subscriptions</button>
+      <button data-search-scope="imdb" aria-pressed="false">All IMDb titles</button>
+    </div>
+  </div>
+  <div id="rejection-reasons" class="row controls" hidden role="group" aria-label="Rejection reason">
+    <button data-reason="watched" aria-pressed="true">Seen this</button>
+    <button data-reason="hidden" aria-pressed="false">Don’t show again</button>
+  </div>
+  <div class="catalog-meta">
+    <p id="catalog-summary" role="status"></p>
+    <p id="catalog-attribution" hidden>Canadian streaming availability by <a href="https://www.watchmode.com/" target="_blank" rel="noopener noreferrer">Watchmode</a>. Confirm access on your streaming service.</p>
+  </div>
+  <section id="recommendation-section" aria-labelledby="view-heading"><div class="row shelf" id="recommendations"></div>
+    <div class="row controls catalog-pagination" id="recommendation-pages" hidden><button id="recommendation-prev">Previous titles</button><span id="recommendation-count" role="status"></span><button id="recommendation-next">Next titles</button></div>
+  </section>
+  <section id="movie-section" aria-labelledby="movie-heading"><h2 id="movie-heading">Top-rated movies</h2><div class="row shelf" id="movies"></div>
+    <div class="row controls catalog-pagination" id="movie-pages" hidden><button id="movie-prev">Previous movies</button><span id="movie-count" role="status"></span><button id="movie-next">Next movies</button></div>
+  </section>
+  <section id="series-section" aria-labelledby="series-heading"><h2 id="series-heading">Top-rated series</h2><div class="row shelf" id="series"></div>
+    <div class="row controls catalog-pagination" id="series-pages" hidden><button id="series-prev">Previous series</button><span id="series-count" role="status"></span><button id="series-next">Next series</button></div>
+  </section>
+  <section id="saved-panel" hidden aria-labelledby="view-heading">
+    <div class="row controls share-controls"><button id="sync-connect">Connect Google Drive folder</button><button id="sync-disconnect" hidden>Disconnect sync</button><button id="export-list">Share My List</button><button id="import-list">Import a list</button></div>
+    <p id="sync-status" role="status"></p><p id="share-status" role="status"></p>
+    <div class="row shelf" id="saved"></div>
+  </section>
+  <section id="rejected-panel" hidden aria-labelledby="view-heading"><div class="row shelf" id="rejected"></div></section>
+  <section id="search-results" hidden aria-labelledby="view-heading">
+    <p id="result-count" role="status"></p><div class="row shelf" id="results"></div>
+    <div class="row controls"><button id="prev-page" hidden>Previous results</button><button id="next-page" hidden>Next results</button></div>
+  </section>
+  <section id="provider-lists"><h2>Provider lists</h2><div class="row controls" id="lists"></div></section>
+  <footer><span id="scope"></span> · Information courtesy of IMDb. Used with permission.</footer>
+</div></main>
+<p id="action-feedback" role="status" hidden></p>
+<section id="viewer" hidden aria-label="Streaming provider"><div id="frame-host"></div></section>
+<dialog id="title-info" class="pref-dialog" aria-labelledby="title-info-heading">
+  <div class="title-info-layout">
+    <div id="title-info-art" aria-hidden="true"></div>
+    <div class="title-info-copy">
+      <h2 id="title-info-heading"></h2>
+      <p id="title-info-meta"></p>
+      <p id="title-info-genres"></p>
+      <p id="title-info-summary"></p>
+      <p id="title-info-services"></p>
+      <dl class="title-facts" id="title-info-facts"></dl>
+      <p id="title-info-status" role="status"></p>
+      <div class="title-info-controls">
+        <button type="button" class="control primary" id="title-info-play">Play</button>
+        <a class="control soft" id="title-info-trailer" target="_blank" rel="noopener noreferrer" hidden>Trailer</a>
+        <button type="button" class="control soft" id="title-info-firefox" hidden>Trailer in Firefox</button>
+        <button type="button" class="control soft" id="title-info-back">Back</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog id="filter-picker" class="pref-dialog" aria-labelledby="filter-heading">
+  <h2 id="filter-heading"></h2>
+  <fieldset id="origin-filters" hidden>
+    <legend>Title origin</legend>
+    <p id="origin-note">Western includes the US, Canada, Europe, Australia and New Zealand.</p>
+    <div id="origin-choices" aria-describedby="origin-note"></div>
+    <button type="button" class="pref-row" id="origin-all">Select all origins</button>
+  </fieldset>
+  <div id="filter-options"></div>
+  <form method="dialog"><button class="pref-close">Back</button></form>
+</dialog>
+<dialog id="appearance" class="pref-dialog" aria-labelledby="appearance-heading">
+  <h2 id="appearance-heading">Appearance</h2>
+  <fieldset><legend>Looks</legend><div class="appearance-choices" id="appearance-looks"></div></fieldset>
+  <div id="appearance-options"></div>
+  <form method="dialog"><button class="pref-close" id="appearance-back">Back</button></form>
+</dialog>
+<dialog id="catalog-settings" class="pref-dialog" aria-labelledby="catalog-heading">
+  <h2 id="catalog-heading">Streaming catalog</h2>
+  <form id="catalog-form">
+    <p>Reuse the last catalog for 24 hours. A connected device with a Watchmode key can update it when it gets older.</p>
+    <div class="row controls">
+      <button id="catalog-drive-connect" type="button">Connect Google Drive folder</button>
+      <button id="catalog-drive-disconnect" type="button" hidden>Disconnect Drive</button>
+    </div>
+    <p id="catalog-drive-status" role="status">Choose the same private Google Drive folder on each device.</p>
+    <p>To sync My List, watched and hidden titles, connect Drive from My List.</p>
+    <label for="catalog-key">Watchmode API key</label>
+    <input id="catalog-key" type="password" autocomplete="off" maxlength="256" spellcheck="false">
+    <p>Watchmode requires a key to refresh. <a href="https://api.watchmode.com/requestApiKey/" target="_blank" rel="noopener noreferrer">Get a Canada-enabled key</a></p>
+    <button id="key-backup-open" type="button" aria-haspopup="dialog">API-key backup</button>
+    <fieldset><legend>My streaming services</legend>
+      <label><input type="checkbox" data-service="netflix"> Netflix</label>
+      <label><input type="checkbox" data-service="prime"> Prime Video</label>
+      <label><input type="checkbox" data-service="disney"> Disney+</label>
+    </fieldset>
+    <p id="catalog-sync-status" role="status"></p>
+    <div class="row controls"><button id="catalog-sync" type="submit">Check catalog</button>
+      <button id="catalog-force" type="submit">Force refresh</button>
+      <button id="catalog-disconnect" type="button" hidden>Disconnect catalog</button><button id="catalog-close" type="button">Back</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="key-backup" class="pref-dialog" aria-labelledby="key-backup-heading">
+  <h2 id="key-backup-heading">Encrypted API-key backup</h2>
+  <p>Back up or restore Watchmode, TMDB and OMDb together. Restoring replaces the keys included in the file. HomeTV Library uses Watchmode and keeps TMDB and OMDb for future backups.</p>
+  <div id="key-backup-controls"></div>
+  <form method="dialog"><button class="pref-close">Back</button></form>
+</dialog>
+</body></html>
