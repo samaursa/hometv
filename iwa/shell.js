@@ -1,4 +1,5 @@
 import {setupAutoSync} from './auto-sync.js';
+import {setupDriveSync} from './drive-sync.js';
 import {titleCover} from './covers.js';
 import {searchIndex,resolveIds} from './index-client.js';
 import {setupSharing} from './share.js';
@@ -988,7 +989,7 @@ async function hydratePreferences() {
 window.addEventListener('hometv-preferences',hydratePreferences);
 window.addEventListener('storage',hydratePreferences);
 hydratePreferences();
-setupAutoSync(pref);
+const titleSync = setupAutoSync(pref);
 document.querySelector('#scope').textContent = 'IMDb ratings as of ' + curated[0].asOf;
 
 function isBack(event) {
@@ -1121,7 +1122,7 @@ document.addEventListener('keydown',event => {
   if (event.key.startsWith('Arrow')) moveFocus(navigationRows(),event);
 });
 setView('home');
-setupProviderCatalog(replaceSubscriptionTitles);
+setupDriveSync(titleSync,setupProviderCatalog(replaceSubscriptionTitles));
 const storedFeature = featuredId;
 if (/^tt\d+$/.test(storedFeature || '') && !byId.has(storedFeature)) {
   resolveIds([storedFeature]).then(items => {

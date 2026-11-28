@@ -7,9 +7,9 @@ const maxBatchesPerPass = 256;
 const maxBytesPerPass = 16 * 1024 * 1024;
 export const syncFields = ['saved','watched','hidden'];
 
-export async function openSyncFolder(parent) {
+export async function openSyncFolder(parent, {create = true} = {}) {
   if (parent.kind !== 'directory') throw new TypeError('Choose a folder for HomeTV.');
-  return parent.name === folderName ? parent : parent.getDirectoryHandle(folderName, {create:true});
+  return parent.name === folderName ? parent : parent.getDirectoryHandle(folderName, {create});
 }
 
 async function decodeFile(file, expectedId) {

@@ -220,12 +220,15 @@ export function setupProviderCatalog(onCatalog) {
         try { await writeSnapshot(remote); }
         catch { notice += ' for this session'; }
         await present(remote,notice);
+        showServices();
       } else if (local) {
         if (local !== snapshot && local.fetchedAt !== snapshot?.fetchedAt) await present(local);
         if (!remote || local.fetchedAt > remote.fetchedAt) await publishDriveCatalog(driveFolder,local);
       }
       driveRetryAt = 0;
-      driveState.textContent = 'Google Drive folder connected. Catalog changes are shared between devices.';
+      driveState.textContent = snapshot
+        ? 'Google Drive folder connected. Catalog changes are shared between devices.'
+        : 'Google Drive folder connected. Waiting for a shared catalog.';
     } catch {
       driveState.textContent = 'Waiting for the Google Drive catalog. The local copy is still available.';
       throw Error('Could not check Google Drive. HomeTV kept the last catalog.');
@@ -259,41 +262,22 @@ export function setupProviderCatalog(onCatalog) {
     checkDriveSoon(drivePollInterval);
   }
 
-  driveConnect.onclick = async () => {
-    if (operation) return;
-    operation = new AbortController();
-    applying = true;
-    busy();
+  async function connectFolder(target) {
     try {
-      let target = driveFolder;
-      if (!target || await folderPermission(target,{request:true}) !== 'granted') {
-        target = await window.showDirectoryPicker({id:'hometv-streaming-catalog',mode:'readwrite'});
-        if (await folderPermission(target,{request:true}) !== 'granted') throw Error('Folder access was denied.');
-      }
-      await navigator.locks.request(snapshotName,async () => {
-        try {
-          await saveFolder(target,'catalog');
-          driveState.textContent = 'Checking the Google Drive catalog…';
-        } catch {
-          // Some Chrome installations cannot clone file handles. Require reconnection after restart.
-          driveState.textContent = 'Folder selected for this session. Reconnect after restarting HomeTV.';
-        }
+      return await navigator.locks.request(snapshotName,async () => {
+        // Some Chrome installations cannot clone file handles. Keep the session usable.
+        const remembered = await saveFolder(target,'catalog').then(() => true,() => false);
         localStorage.setItem(driveKey,'on');
         driveFolder = target;
-        await syncDrive();
+        driveState.textContent = 'Checking the Google Drive catalog…';
+        showServices();
+        return remembered;
       });
-      showServices();
-    } catch (error) {
-      driveState.textContent = error.name === 'AbortError' ? 'Folder selection canceled.' : 'Could not connect. ' + error.message;
     } finally {
-      applying = false;
-      operation = undefined;
       busy();
-      checkDriveSoon(drivePollInterval);
-      schedule();
-      driveConnect.focus();
+      checkDriveSoon();
     }
-  };
+  }
 
   driveDisconnect.onclick = async () => {
     if (operation) return;
@@ -510,4 +494,9 @@ export function setupProviderCatalog(onCatalog) {
       navigator.locks.request(snapshotName,restoreDrive).finally(() => { busy(); schedule(); });
     }
   });
+  return {
+    connectFolder,
+    currentFolder: () => driveFolder,
+    restoreFolder: () => navigator.locks.request(snapshotName,restoreDrive).finally(() => { busy(); schedule(); }),
+  };
 }

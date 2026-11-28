@@ -10,11 +10,11 @@ export function setupAutoSync(pref) {
   let changing = false;
   let remembered = true;
   let timer;
+  let restoring;
 
   function display(message) {
     const linked = pref.syncInfo();
-    connect.hidden = !!linked && !!activeLink;
-    connect.textContent = linked ? 'Reconnect Drive folder' : 'Connect Google Drive folder';
+    connect.textContent = linked ? 'Reconnect Google Drive folder' : 'Connect Google Drive folder';
     disconnect.hidden = !linked;
     connect.disabled = disconnect.disabled = changing;
     status.textContent = message;
@@ -71,19 +71,15 @@ export function setupAutoSync(pref) {
     }
   }
 
-  connect.onclick = async () => {
-    if (changing || busy) return;
+  async function connectFolder(parent) {
+    await restoring;
+    if (changing) throw Error('Title sync is already changing. Try again in a moment.');
     changing = true;
-    display('Choose the same shared Google Drive folder on each device.');
+    display('Checking the shared title history…');
     try {
       const info = pref.syncInfo();
-      let target;
-      if (folder && info && await folderPermission(folder,{request:true}) === 'granted') {
-        target = folder;
-      } else {
-        const parent = await window.showDirectoryPicker({id:'hometv-shared-list',mode:'readwrite'});
-        target = await openSyncFolder(parent);
-      }
+      // An existing link can only resume in the folder containing its marker.
+      const target = await openSyncFolder(parent,{create:!info});
       const link = info?.link ?? crypto.randomUUID();
       if (info) {
         await check(target,link);
@@ -107,17 +103,13 @@ export function setupAutoSync(pref) {
       activeLink = link;
       remembered = await saveFolder(target).then(()=>true,()=>false);
       display('Connected. Checking shared changes…');
-    } catch(error) {
-      activeLink = null;
-      folder = null;
-      display(error.name === 'AbortError' ? 'Folder selection canceled.' :
-        error.name === 'NotFoundError' ? 'Choose the previously connected folder. Its device marker was not found.' : 'Could not connect. ' + error.message);
+      return remembered;
     } finally {
       changing = false;
       connect.disabled = disconnect.disabled = false;
       schedule();
     }
-  };
+  }
 
   disconnect.onclick = async () => {
     if (busy || changing) return;
@@ -141,20 +133,30 @@ export function setupAutoSync(pref) {
   });
   window.addEventListener('focus', () => schedule());
   window.addEventListener('online', () => schedule());
-  const linked = pref.syncInfo();
-  if (linked) {
+  function restoreFolder() {
+    if (changing) return;
+    const linked = pref.syncInfo();
+    if (!linked) {
+      folder = activeLink = null;
+      display('Connect Google Drive to sync the catalog, My List, watched and hidden titles.');
+      return;
+    }
     changing = true;
     display('Reconnecting to the shared folder…');
-    loadFolder().then(async handle => {
+    restoring = loadFolder().then(async handle => {
+      activeLink = null;
       folder = handle;
       if (handle) {
         await check(handle,linked.link);
         activeLink = linked.link;
       }
     }).catch(()=>{}).finally(()=>{
+      restoring = undefined;
       changing = false;
       display(activeLink ? 'Automatic sync is on.' : 'Reconnect the shared Drive folder. Local edits will be queued.');
       schedule();
     });
-  } else display('Connect the same Google Drive folder on each device to sync My List, watched and hidden titles.');
+  }
+  restoreFolder();
+  return {connectFolder,restoreFolder};
 }
