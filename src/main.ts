@@ -52,7 +52,7 @@ window.addEventListener("appinstalled", () => {
 async function install() {
   if (!installation) {
     notice(
-      "In Chrome, open the menu and choose Cast, save, and share → Install page as app.",
+      "In Chrome, open the menu and choose Cast, save, and share â†’ Install page as app.",
     );
     return;
   }
@@ -114,6 +114,7 @@ async function boot() {
     root,
     go,
     back,
+    returnToPoster: () => back(true),
     save,
     refresh,
     runSync,
@@ -122,6 +123,7 @@ async function boot() {
     install,
     notice,
   };
+  let posterScreen: DocumentFragment | undefined;
   function key() {
     return ctx.page + "|" + ctx.selected;
   }
@@ -141,7 +143,7 @@ async function boot() {
     else window.scrollTo(0, 0);
     focusOn(target);
   }
-  function draw() {
+  function draw(preserved?: DocumentFragment) {
     const scale = Math.min(1.5, Math.max(0.75, prefs.scale));
     document.documentElement.style.fontSize = `clamp(${16 * scale}px,${1.24 * scale}vw,${24 * scale}px)`;
     root.replaceChildren();
@@ -149,7 +151,8 @@ async function boot() {
       if (b.textContent === ctx.page) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     }
-    if (["Setup", "Streaming Apps", "Settings"].includes(ctx.page))
+    if (preserved) root.append(preserved);
+    else if (["Setup", "Streaming Apps", "Settings"].includes(ctx.page))
       renderSetup(ctx);
     else renderBrowse(ctx);
     restore();
@@ -165,19 +168,26 @@ async function boot() {
     }
     record();
     cancelBrowse();
+    posterScreen = undefined;
+    if(page==="Details"){
+      // Retain the actual results, including remote search hits and horizontally scrolled rails.
+      posterScreen = document.createDocumentFragment();
+      posterScreen.append(...Array.from(root.childNodes));
+    }
     if (page === "Home") backstack.length = 0;
     else backstack.push({ page: ctx.page, selected: ctx.selected });
     ctx.page = page;
     ctx.selected = selected;
     draw();
   }
-  function back() {
+  function back(toPoster = false) {
     record();
     cancelBrowse();
     const prev = backstack.pop();
     ctx.page = prev?.page ?? "Home";
     ctx.selected = prev?.selected ?? "";
-    draw();
+    draw(toPoster ? posterScreen : undefined);
+    posterScreen = undefined;
   }
   async function save() {
     const changed = JSON.stringify(config);
@@ -250,9 +260,9 @@ async function boot() {
             if (counts)
               counts.textContent =
                 ctx.titles.length +
-                " cached titles · " +
+                " cached titles Â· " +
                 ctx.titles.filter((t) => t.imdb !== null).length +
-                " with IMDb · " +
+                " with IMDb Â· " +
                 ctx.titles.filter((t) => t.rt !== null).length +
                 " with Rotten Tomatoes";
             const detail = root.querySelector("[data-sync-usage]");
@@ -311,6 +321,25 @@ async function boot() {
   });
   window.addEventListener("online", () => schedule(5000));
   window.addEventListener("offline", () => controller?.abort());
+  // Handle provider links before title-history listeners. Modified clicks retain Chrome's normal behavior.
+  root.addEventListener("click", (event) => {
+    if (event.button || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+    const link = event.target instanceof Element ? event.target.closest("a") : null;
+    const provider = link && providers.find(p => p.separateWindow && p.url === link.href);
+    if (!provider) return;
+    event.preventDefault();
+    const child = window.open("about:blank", "_blank",
+      `popup,width=${screen.availWidth},height=${screen.availHeight}`);
+    if (!child) {
+      event.stopPropagation();
+      notice("Allow pop-ups for HomeTV in Chrome, then select the service again.");
+      return;
+    }
+    // Detach before navigating so the provider never receives access to HomeTV.
+    child.opener = null;
+    child.location.replace(provider.url);
+  }, true);
+  document.addEventListener("hometv:back", () => back());
   bindRemote(
     back,
     () => go("Home"),
@@ -323,7 +352,7 @@ boot().catch(() => {
   root.textContent =
     "HomeTV could not open local storage. Enable site storage for this address, then reload.";
 });
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
+if (import.meta.env.PROD && location.protocol !== "chrome-extension:" && "serviceWorker" in navigator) {
   void navigator.serviceWorker
     .register("./sw.js")
     .catch(() => notice("Offline installation unavailable on this origin."));

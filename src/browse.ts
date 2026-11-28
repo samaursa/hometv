@@ -1,3 +1,4 @@
+import { bindTitleLaunch, renderTrialLinks } from "./title-launch";
 import type { Title, Config } from "./types";
 import type { Context } from "./context";
 import { providers } from "./providers";
@@ -138,9 +139,9 @@ const escape = (value: unknown) =>
       ]!,
   );
 const picture = (path: string, size = "w342") =>
-  path.startsWith("https://image.tmdb.org/")
+  /^https:\/\/image\.tmdb\.org\/t\/p\/(?:w\d+|original)\/[\w.-]+$/.test(path)
     ? path
-    : path
+    : /^\/[\w.-]+$/.test(path)
       ? `https://image.tmdb.org/t/p/${size}${path}`
       : "";
 const score = (n: number | null, suffix = "") =>
@@ -163,7 +164,7 @@ let page = 0;
 let pageKey = "";
 const pageSize = 48;
 let detailSession:
-  | { id: string; attempted: boolean; transient?: Title }
+  | { id: string; attempted: boolean; transient?: Title; links: AbortController }
   | undefined;
 export function catalogVisibleTitle(
   updated: Title,
@@ -184,6 +185,7 @@ export function cancelBrowse(): void {
   request?.abort();
   request = undefined;
   clearTimeout(searchTimer);
+  detailSession?.links.abort();
   detailSession = undefined;
 }
 export function renderBrowse(ctx: Context): void {
@@ -195,6 +197,7 @@ export function renderBrowse(ctx: Context): void {
   }
   request?.abort();
   request = undefined;
+  detailSession?.links.abort();
   detailSession = undefined;
   if (ctx.page === "Home") {
     renderHome(ctx);
@@ -205,7 +208,7 @@ export function renderBrowse(ctx: Context): void {
 function bindCards(ctx: Context) {
   ctx.root
     .querySelectorAll<HTMLButtonElement>("[data-title]")
-    .forEach((b) => (b.onclick = () => ctx.go("Details", b.dataset.title)));
+    .forEach((b) => (b.onclick = () => { b.focus({preventScroll:true}); ctx.go("Details", b.dataset.title); }));
 }
 function renderHome(ctx: Context) {
   const available = filterTitles(ctx.titles, {}, ctx.config, ctx.prefs);
@@ -220,7 +223,7 @@ function renderHome(ctx: Context) {
   ctx.root
     .querySelector("#manage-apps")
     ?.addEventListener("click", () => ctx.go("Settings"));
-  const host = ctx.root.querySelector("#home-rails")!;
+  const host = ctx.root.querySelector<HTMLElement>("#home-rails")!;
   let rendered = 0;
   for (const rail of ctx.prefs.rails.length ? ctx.prefs.rails : rails) {
     if (ctx.prefs.hidden.includes(rail)) continue;
@@ -270,6 +273,7 @@ function renderHome(ctx: Context) {
   }
   if (!rendered)
     host.innerHTML = `<section class="discovery-callout"><h2>Build your personal catalog.</h2><p>Add a free TMDB key in Settings, then start catalog synchronization.</p></section>`;
+  renderTrialLinks(host, ctx);
   bindCards(ctx);
 }
 function select(
@@ -531,7 +535,7 @@ function renderCatalog(ctx: Context) {
 function renderDetails(ctx: Context) {
   const stored = ctx.titles.find((t) => t.id === ctx.selected);
   if (!detailSession || detailSession.id !== ctx.selected)
-    detailSession = { id: ctx.selected, attempted: false };
+    detailSession = { id: ctx.selected, attempted: false, links: new AbortController() };
   const session = detailSession;
   const t = session.transient ?? stored;
   if (!t) {
@@ -549,7 +553,7 @@ function renderDetails(ctx: Context) {
   const included = stale
     ? []
     : enabled.filter((o) => ["flatrate", "free", "ads"].includes(o.type));
-  ctx.root.innerHTML = `<article class="details" ${t.backdrop ? `style="--hero:url('${picture(t.backdrop, "w1280")}')"` : ""}><div class="details-body">${t.poster ? `<img class="details-poster" src="${picture(t.poster, "w500")}" alt="${escape(t.name)} poster">` : ""}<div class="details-copy"><p class="eyebrow">${t.kind === "movie" ? "MOVIE" : "TV SERIES"} · ${escape(t.date.slice(0, 4) || "RELEASE DATE UNAVAILABLE")}</p><h1>${escape(t.name)}</h1><p class="details-meta">${escape(t.genres.join(" · "))}${t.runtime ? " · " + t.runtime + " min" : ""}${t.language ? " · " + escape(t.language.toUpperCase()) : ""}</p><div class="ratings"><div><span>IMDb</span><strong>${score(t.imdb)}<small> / 10</small></strong><small>${t.imdbVotes === null ? "Votes unavailable" : t.imdbVotes.toLocaleString() + " votes"}</small></div><div><span>Rotten Tomatoes</span><strong>${score(t.rt, "%")}</strong><small>Critic score</small></div><div><span>TMDB</span><strong>${score(t.tmdb)}<small> / 10</small></strong><small>${t.tmdbVotes.toLocaleString()} votes</small></div><div><span>Metacritic</span><strong>${score(t.meta)}</strong><small> / 100</small></div></div><p class="synopsis">${escape(t.synopsis || "Synopsis unavailable.")}</p><div class="details-actions"><button class="primary" data-focus="watch-now" id="watch-now" ${!included.length ? "disabled" : ""}>Watch now ↗</button><button data-focus="watchlist" id="watchlist">${ctx.prefs.watchlist.includes(t.id) ? "✓ In watchlist" : "+ Watchlist"}</button><button data-focus="watched" id="watched">${ctx.prefs.watched.includes(t.id) ? "✓ Watched" : "Mark watched"}</button><button data-focus="favorite" id="favorite">${ctx.prefs.favorites.includes(t.id) ? "♥ Favorite" : "♡ Favorite"}</button>${t.trailer ? `<a class="button" data-focus="trailer" href="${escape(t.trailer)}" target="_blank" rel="noopener">Play trailer ↗</a>` : ""}</div><section class="availability"><h2>Where to watch ${stale ? "· needs refresh " : ""}<span>${escape(ctx.config.region)}</span></h2><p class="muted">Provider homepages open in a separate tab. Close that tab to return here.</p><div class="offer-list">${
+  ctx.root.innerHTML = `<article class="details" ${t.backdrop ? `style="--hero:url('${picture(t.backdrop, "w1280")}')"` : ""}><div class="details-body">${t.poster ? `<img class="details-poster" src="${picture(t.poster, "w500")}" alt="${escape(t.name)} poster">` : ""}<div class="details-copy"><p class="eyebrow">${t.kind === "movie" ? "MOVIE" : "TV SERIES"} · ${escape(t.date.slice(0, 4) || "RELEASE DATE UNAVAILABLE")}</p><h1>${escape(t.name)}</h1><p class="details-meta">${escape(t.genres.join(" · "))}${t.runtime ? " · " + t.runtime + " min" : ""}${t.language ? " · " + escape(t.language.toUpperCase()) : ""}</p><div class="ratings"><div><span>IMDb</span><strong>${score(t.imdb)}<small> / 10</small></strong><small>${t.imdbVotes === null ? "Votes unavailable" : t.imdbVotes.toLocaleString() + " votes"}</small></div><div><span>Rotten Tomatoes</span><strong>${score(t.rt, "%")}</strong><small>Critic score</small></div><div><span>TMDB</span><strong>${score(t.tmdb)}<small> / 10</small></strong><small>${t.tmdbVotes.toLocaleString()} votes</small></div><div><span>Metacritic</span><strong>${score(t.meta)}</strong><small> / 100</small></div></div><p class="synopsis">${escape(t.synopsis || "Synopsis unavailable.")}</p><div class="details-actions"><button class="primary" data-focus="watch-now" id="watch-now" ${!included.length ? "disabled" : ""}>Watch now ↗</button><button data-focus="watchlist" id="watchlist">${ctx.prefs.watchlist.includes(t.id) ? "✓ In watchlist" : "+ Watchlist"}</button><button data-focus="watched" id="watched">${ctx.prefs.watched.includes(t.id) ? "✓ Watched" : "Mark watched"}</button><button data-focus="favorite" id="favorite">${ctx.prefs.favorites.includes(t.id) ? "♥ Favorite" : "♡ Favorite"}</button>${t.trailer ? `<a class="button" data-focus="trailer" href="${escape(t.trailer)}" target="_blank" rel="noopener">Play trailer ↗</a>` : ""}</div><section class="availability"><h2>Where to watch ${stale ? "· needs refresh " : ""}<span>${escape(ctx.config.region)}</span></h2><p class="muted">Close the provider window or tab with Ctrl+W to return here.</p><div class="offer-list">${
     enabled
       .map((o, i) => {
         const p = providers.find((p) => p.id === o.provider);
@@ -591,8 +595,9 @@ function renderDetails(ctx: Context) {
     if (included.length === 1) {
       const provider = providers.find((p) => p.id === included[0].provider);
       if (provider) {
-        recent();
-        window.open(provider.url, "_blank", "noopener");
+        const offer = Array.from(ctx.root.querySelectorAll<HTMLAnchorElement>("[data-open-provider]"))
+          .find(link => link.href === provider.url);
+        offer?.click();
       }
     } else {
       ctx.root.querySelector<HTMLElement>(".offer-list a")?.focus();
@@ -601,6 +606,7 @@ function renderDetails(ctx: Context) {
       );
     }
   });
+  bindTitleLaunch(ctx,t,recent,session.links.signal);
   const load = async (force = false) => {
     session.attempted = true;
     if (!ctx.config.tmdb) {

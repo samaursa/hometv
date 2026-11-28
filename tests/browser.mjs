@@ -70,6 +70,30 @@ try {
   await page.locator("#home-apps").focus();
   await page.keyboard.press("Enter");
   assert.equal(await page.locator(".app-shortcut").count(), 11);
+  async function windowId(target) {
+    const cdp = await context.newCDPSession(target);
+    try { return (await cdp.send("Browser.getWindowForTarget")).windowId; }
+    finally { await cdp.detach(); }
+  }
+  const homeWindow = await windowId(page);
+  for (const id of [8, 119, 337]) {
+    const key = "app-" + id;
+    const tile = page.locator('[data-focus="' + key + '"]');
+    const url = await tile.getAttribute("href");
+    await context.route(url, route => route.fulfill({contentType:"text/html",body:"Provider window test"}));
+    await tile.focus();
+    const opened = context.waitForEvent("page");
+    await page.keyboard.press("Enter");
+    const child = await opened;
+    await child.waitForURL(url);
+    assert.notEqual(await windowId(child), homeWindow);
+    assert.equal(await child.evaluate(() => window.opener), null);
+    await child.close();
+    assert.equal(await focusKey(), key);
+    assert.equal(await page.locator(".app-shortcut").count(), 11);
+  }
+  console.log("Verified three separate Chrome windows and preserved launcher selection after closing each.");
+
   await page.keyboard.press("Escape");
   assert.equal(await focusKey(), "hero-apps");
   await page.evaluate(async () => {

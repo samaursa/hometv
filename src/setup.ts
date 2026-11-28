@@ -4,6 +4,7 @@ import { testKeys, usage } from "./catalog";
 import "./setup.css";
 import { validateImport } from "./preferences";
 import { rails as railNames } from "./browse";
+import { mountKeyBackup } from "../iwa/key-backup-ui.js";
 
 let step = 0;
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -111,13 +112,14 @@ function credentials(parent: HTMLElement, ctx: Context) {
       "https://www.themoviedb.org/settings/api",
     ],
     ["omdb", "OMDb API key (optional)", "https://www.omdbapi.com/apikey.aspx"],
+    ["watchmode", "Watchmode key for Canadian title links (optional)", "https://api.watchmode.com/requestApiKey/"],
   ] as const) {
     const label = el("label", title, "settings-field"),
       input = el("input");
     input.type = "password";
     input.autocomplete = "off";
     input.spellcheck = false;
-    input.value = ctx.config[key];
+    input.value = ctx.config[key] ?? "";
     input.dataset.focus = key;
     input.onchange = () => {
       ctx.config[key] = input.value.trim();
@@ -129,7 +131,7 @@ function credentials(parent: HTMLElement, ctx: Context) {
   parent.append(
     el(
       "p",
-      "Credentials stay in this browser and go only to their API. They are never included in preference exports. A trusted device and hosting origin are required.",
+      "Credentials stay in this browser and go only to their API. Use the separate encrypted backup to move these keys to another HomeTV installation.",
       "settings-small",
     ),
   );
@@ -158,7 +160,7 @@ function credentials(parent: HTMLElement, ctx: Context) {
   );
   const out = el("p", "", "settings-status");
   parent.append(
-    button("Test connections", "test-connections", async () => {
+    button("Test TMDB and OMDb", "test-connections", async () => {
       out.textContent = "Testing…";
       try {
         out.textContent = await testKeys(ctx.config);
@@ -371,7 +373,7 @@ export function renderSetup(ctx: Context) {
       grid,
       el(
         "p",
-        "Services open in a separate tab using your existing Chrome session. Close that tab to return, or use Alt + Tab to switch back to HomeTV.",
+        "Netflix, Prime Video and Disney+ open in separate windows. Close the streaming window with Ctrl+W. If needed, use Alt+Tab to return to HomeTV.",
         "settings-lead",
       ),
       button("Manage providers", "manage-providers", () => ctx.go("Settings")),
@@ -457,6 +459,13 @@ export function renderSetup(ctx: Context) {
     ctx,
   );
   credentials(panel(root, "API connections"), ctx);
+  mountKeyBackup(panel(root, "Encrypted API-key backup", "Move your saved Watchmode, TMDB and OMDb keys to HomeTV Library with one passphrase."), {
+    readKeys: () => ({
+      ...(ctx.config.watchmode && { watchmode: ctx.config.watchmode }),
+      ...(ctx.config.tmdb && { tmdb: ctx.config.tmdb }),
+      ...(ctx.config.omdb && { omdb: ctx.config.omdb }),
+    }),
+  });
   display(panel(root, "Display & remote"), ctx);
   const sync = panel(
     root,

@@ -33,6 +33,7 @@ export interface Config {
   region: string;
   tmdb: string;
   omdb: string;
+  watchmode?: string;
   providers: number[];
   metadataDays: number;
   availabilityDays: number;

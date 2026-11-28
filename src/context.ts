@@ -22,6 +22,7 @@ export interface Context {
   selected: string;
   go: (page: string, selected?: string) => void;
   back: () => void;
+  returnToPoster: () => void;
   refresh: () => void;
   save: () => Promise<void>;
   notice: (message: string) => void;

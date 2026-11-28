@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "build:extension": "npm run build && node scripts/package-extension.mjs",
+    "test:extension": "node tests/extension.mjs"
   },
   "devDependencies": {
     "vite": "^7.2.0",

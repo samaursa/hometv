@@ -9,6 +9,7 @@ export const providers = [
   {
     id: 8,
     name: "Netflix",
+    separateWindow: true,
     url: "https://www.netflix.com/ca/",
     color: "#e50914",
     aliases: [8, 175, 1796],
@@ -16,6 +17,7 @@ export const providers = [
   {
     id: 119,
     name: "Prime Video",
+    separateWindow: true,
     url: "https://www.primevideo.com/",
     color: "#12a8e0",
     aliases: [119, 9],
@@ -23,6 +25,7 @@ export const providers = [
   {
     id: 337,
     name: "Disney+",
+    separateWindow: true,
     url: "https://www.disneyplus.com/en-ca",
     color: "#2d55ef",
   },

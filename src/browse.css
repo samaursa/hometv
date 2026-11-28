@@ -605,3 +605,20 @@ button:disabled {
     min-width: 100%;
   }
 }
+.title-links label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0 0.7rem 0.7rem 0;
+}
+.title-links input {
+  width: min(32rem, 65vw);
+}
+.title-links .catalog-note {
+  min-height: 1.5em;
+}
+.title-links > a {
+  display: block;
+  width: fit-content;
+  margin-bottom: 1rem;
+}
